@@ -1,7 +1,5 @@
 #include "nn.h"
 
-#include <math.h>
-
 void activation_relu(Matrix* matrix) {
     uint32_t total_elements = (uint32_t)matrix->rows * matrix->columns;
     for (uint32_t element_index = 0; element_index < total_elements; element_index++) {
@@ -75,7 +73,7 @@ void sequential_forward(const SequentialModel* model, const Matrix* input, Matri
  */
 void sequential_forward_with_workspace(const SequentialModel* model, const Matrix* input,
                                        Matrix* workspace_a, Matrix* workspace_b, Matrix* output) {
-    Matrix* current_input = (Matrix*)input;
+    const Matrix* current_input = input;
     Matrix* current_output = workspace_a;
 
     for (uint16_t i = 0; i < model->layer_count; i++) {

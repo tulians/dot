@@ -1,5 +1,5 @@
-#ifndef TESTS_H
-#define TESTS_H
+#ifndef DOT_TESTS_H
+#define DOT_TESTS_H
 
 #include <stdbool.h>
 
@@ -9,4 +9,4 @@
  */
 bool run_unit_tests(void);
 
-#endif  // TESTS_H
+#endif  // DOT_TESTS_H

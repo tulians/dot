@@ -21,6 +21,8 @@ The LPC4337 has several SRAM banks on separate AHB bus-matrix ports. `matrix.h` 
 - `SRAM_BANK_B` → RAM3
 - `SRAM_BANK_C` → RAM1
 
+The macros place buffers in zero-initialized `.bss` sections, so large matrices take no flash space and need no copy at boot.
+
 Combined with `DEFINE_MATRIX(name, rows, cols, bank)` (or `DEFINE_MATRIX_Q15`), this lets you place inputs and results in different banks so the CPU can read operands and write results in parallel.
 
 ### 2. Target / Host Split
@@ -30,23 +32,24 @@ Combined with `DEFINE_MATRIX(name, rows, cols, bank)` (or `DEFINE_MATRIX_Q15`), 
 ### 3. Neural Network Layers
 `nn.h` provides:
 - `DenseLayer` / `DenseLayerQ15` with `dense_layer_forward` / `dense_layer_forward_q15`
-- `SequentialModel` with `sequential_forward_with_workspace`, which alternates between two caller-provided workspace buffers
+- `SequentialModel` with `sequential_forward` (one buffer per layer)
+- `sequential_forward_with_workspace`, which alternates between two caller-provided workspace buffers so RAM use stays constant
 - Activations: ReLU (`activation_relu`, `activation_relu_q15`)
 
 ## 📂 Project Structure
 
 ```
 projects/dot/
-├── inc/            Public headers (matrix.h, nn.h, benchmark.h, tests.h, logic.h)
+├── inc/            Public headers (matrix.h, nn.h, benchmark.h, tests.h)
 ├── src/
 │   ├── matrix.c    Matrix engine (CMSIS-DSP on target, portable C on host)
 │   ├── nn.c        Dense layers, activations, sequential models
 │   ├── benchmark.c DWT cycle counter helpers
-│   ├── tests.c     On-target unit tests
-│   └── main.c      Example: 50x50 matrix multiplication stress test
+│   ├── tests.c     On-target self-tests (run at boot by main.c)
+│   └── main.c      Example: self-tests + 50x50 matrix multiplication benchmark
 └── config.mk       Build options (FPU, LPCOpen, sAPI, ...)
 libs/               Third-party: CMSIS core & DSP, LPCOpen, sAPI, Unity
-tests/              Host unit tests (Unity) and test.mk
+tests/              Host unit tests (Unity) for the matrix and nn code
 scripts/            Build system support (board, openocd, program selection)
 ```
 
@@ -68,7 +71,8 @@ CI (GitHub Actions) checks formatting, runs the host tests, and builds the firmw
 
 ## 🚥 Example Application
 
-`main.c` fills two 50x50 matrices with pseudo-random values, multiplies them, and reports the result over the USB UART (115200 baud):
+`main.c` first runs the on-target self-tests (`run_unit_tests`), then fills two 50x50 matrices with pseudo-random values, multiplies them, and reports over the USB UART (115200 baud):
 
-- Prints the total clock cycles for the multiplication and a sample result value.
-- **Blinking Green LED (LED3):** The calculation finished successfully.
+- Self-test result, total clock cycles for the multiplication, and a sample result value.
+- **Solid Red LED (LED2):** A self-test failed (execution halts).
+- **Blinking Green LED (LED3):** All steps completed successfully.

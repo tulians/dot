@@ -1,7 +1,6 @@
 #include "benchmark.h"
 
 #ifdef __arm__
-#include "sapi.h"
 
 // Core Debug register addresses
 #define DWT_CYCCNT (*(volatile uint32_t *)0xE0001004)
@@ -25,10 +24,6 @@ uint32_t benchmark_stop(void) {
     return DWT_CYCCNT;
 }
 
-void benchmark_reset(void) {
-    DWT_CYCCNT = 0;
-}
-
 #else
 // Dummy implementation for host-based tests
 void benchmark_init(void) {}
@@ -36,5 +31,4 @@ void benchmark_start(void) {}
 uint32_t benchmark_stop(void) {
     return 0;
 }
-void benchmark_reset(void) {}
 #endif

@@ -5,11 +5,6 @@
 #endif
 
 /**
- * @brief Progress callback for monitoring matrix operations.
- */
-void (*matrix_row_callback)(uint16_t row) = NULL;
-
-/**
  * IMPLEMENTATION DESIGN:
  * - ARM Target: Delegates to CMSIS-DSP (arm_mat_mult_f32). This is the "Gold Standard"
  *   for the Cortex-M4, utilizing hand-optimized assembly and SIMD.

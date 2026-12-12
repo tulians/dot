@@ -14,7 +14,7 @@
 
 #include "matrix.h"
 
-typedef enum { ACTIVATION_LINEAR, ACTIVATION_RELU, ACTIVATION_SIGMOID } ActivationType;
+typedef enum { ACTIVATION_LINEAR, ACTIVATION_RELU } ActivationType;
 
 typedef struct {
     const Matrix* weights;
@@ -44,6 +44,12 @@ void dense_layer_forward(const DenseLayer* layer, const Matrix* input_matrix,
  */
 void dense_layer_forward_q15(const DenseLayerQ15* layer, const MatrixQ15* input_matrix,
                              MatrixQ15* output_matrix);
+
+/**
+ * @brief One-buffer-per-layer forward pass.
+ * buffers must hold layer_count matrices; the final result is in buffers[layer_count - 1].
+ */
+void sequential_forward(const SequentialModel* model, const Matrix* input, Matrix* buffers);
 
 /**
  * @brief Ping-Pong Forward Pass.

@@ -1,14 +1,15 @@
 #include "benchmark.h"
 #include "matrix.h"
 #include "sapi.h"
+#include "tests.h"
 
 /**
  * LED Mapping:
- * LED2 -> RED (Processing)
+ * LED2 -> RED (Self-test failure)
  * LED3 -> GREEN (Done)
  */
-#define LED_RED LED2
-#define LED_GREEN LED3
+#define DOT_LED_FAIL LED2
+#define DOT_LED_DONE LED3
 
 #define MATRIX_SIZE 50
 
@@ -16,17 +17,6 @@
 DEFINE_MATRIX(matrix_a, MATRIX_SIZE, MATRIX_SIZE, SRAM_BANK_A);
 DEFINE_MATRIX(matrix_b, MATRIX_SIZE, MATRIX_SIZE, SRAM_BANK_B);
 DEFINE_MATRIX(matrix_c, MATRIX_SIZE, MATRIX_SIZE, SRAM_BANK_C);
-
-extern void (*matrix_row_callback)(uint16_t row);
-
-/**
- * Pulse the RED LED (LED2) during calculation.
- */
-void visible_toggle_callback(uint16_t row) {
-    if (row % 2 == 0) {
-        gpioToggle(LED_RED);
-    }
-}
 
 /**
  * Simple Linear Congruential Generator (LCG) for pseudo-random numbers
@@ -62,23 +52,30 @@ int main(void) {
     uartConfig(UART_USB, 115200);
     benchmark_init();
 
+    // 2. Run on-target self-tests (validates the CMSIS-DSP path on hardware)
+    if (!run_unit_tests()) {
+        uartWriteString(UART_USB, "Unit tests FAILED\r\n");
+        gpioWrite(DOT_LED_FAIL, ON);
+        while (1) {
+        }
+    }
+    uartWriteString(UART_USB, "Unit tests passed\r\n");
+
     uartWriteString(UART_USB, "\r\n--- dot Matrix Stress Test: 50x50 ---\r\n");
 
-    // 2. Initialize input matrices with Random Values using our LCG
+    // 3. Initialize input matrices with Random Values using our LCG
     for (int i = 0; i < MATRIX_SIZE * MATRIX_SIZE; i++) {
         matrix_a.data[i] = (float)(pseudo_rand() % 100) / 10.0f;
         matrix_b.data[i] = (float)(pseudo_rand() % 100) / 10.0f;
     }
 
-    // 3. Perform Multiplication with Benchmarking
+    // 4. Perform Multiplication with Benchmarking
     uartWriteString(UART_USB, "Calculating 50x50 Multiplication (125k ops)...\r\n");
-    matrix_row_callback = visible_toggle_callback;
-
     benchmark_start();
     matrix_multiply(&matrix_a, &matrix_b, &matrix_c);
     uint32_t total_cycles = benchmark_stop();
 
-    // 4. Output Performance Results
+    // 5. Output Performance Results
     uartWriteString(UART_USB, "Calculation Finished!\r\n");
     uartWriteString(UART_USB, "Total Clock Cycles: ");
     log_uint32(total_cycles);
@@ -89,12 +86,9 @@ int main(void) {
     log_uint32((uint32_t)matrix_c.data[0]);
     uartWriteString(UART_USB, "\r\n");
 
-    gpioWrite(LED_RED, OFF);
-    matrix_row_callback = NULL;
-
-    // 5. Success Loop
+    // 6. Success Loop
     while (1) {
-        gpioToggle(LED_GREEN);
+        gpioToggle(DOT_LED_DONE);
         delay(500);
     }
 

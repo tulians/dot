@@ -15,10 +15,12 @@
 #include <stddef.h>
 #include <stdint.h>
 
-/* Memory bank placement for LPC4337 multi-layer bus matrix optimization */
-#define SRAM_BANK_A __attribute__((section(".data.$RAM2")))
-#define SRAM_BANK_B __attribute__((section(".data.$RAM3")))
-#define SRAM_BANK_C __attribute__((section(".data.$RAM1")))
+/* Memory bank placement for LPC4337 multi-layer bus matrix optimization.
+ * Buffers are zero-initialized and placed in .bss sections, so they use no flash
+ * and need no copy at boot. */
+#define SRAM_BANK_A __attribute__((section(".bss.$RAM2")))
+#define SRAM_BANK_B __attribute__((section(".bss.$RAM3")))
+#define SRAM_BANK_C __attribute__((section(".bss.$RAM1")))
 
 typedef struct {
     uint16_t rows;

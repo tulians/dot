@@ -11,7 +11,7 @@ static bool floats_equal(float a, float b) {
     return fabsf(a - b) < EPSILON;
 }
 
-static bool test_matrix_multiplication_ikj(void) {
+static bool test_matrix_multiplication(void) {
     // 2x2 Matrix A
     float a_data[4] = {1.0f, 2.0f, 3.0f, 4.0f};
     Matrix a = {2, 2, a_data};
@@ -48,7 +48,7 @@ static bool test_relu_activation(void) {
 }
 
 bool run_unit_tests(void) {
-    if (!test_matrix_multiplication_ikj()) return false;
+    if (!test_matrix_multiplication()) return false;
     if (!test_relu_activation()) return false;
 
     return true;
